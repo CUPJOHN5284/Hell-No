@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oh Hell Card Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top, #166534, #052e16);
+      color: white;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    .game {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .top-panel,
+    .table,
+    .player-hand,
+    .scoreboard {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .top-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: center;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 5px;
+    }
+
+    .stat span {
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .players {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .player-box {
+      background: rgba(255, 255, 255, 0.11);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      border: 2px solid transparent;
+    }
+
+    .player-box.active {
+      border-color: #fde047;
+      box-shadow: 0 0 16px rgba(253, 224, 71, 0.6);
+    }
+
+    .player-box .name {
+      font-weight: bold;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .table-area {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      align-items: center;
+      min-height: 190px;
+    }
+
+    .played-slot {
+      text-align: center;
+      min-height: 145px;
+      background: rgba(0, 0, 0, 0.18);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .card {
+      display: inline-flex;
+      width: 72px;
+      height: 104px;
+      background: #f8fafc;
+      color: #111827;
+      border-radius: 10px;
+      border: 2px solid #e5e7eb;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: bold;
+      margin: 6px;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .card.red {
+      color: #dc2626;
+    }
+
+    .card.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .card.disabled:hover {
+      transform: none;
+    }
+
+    .card.back {
+      background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+      color: white;
+      border-color: #bfdbfe;
+      cursor: default;
+    }
+
+    .message {
+      min-height: 52px;
+      font-size: 20px;
+      line-height: 1.35;
+      background: rgba(0, 0, 0, 0.24);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    button {
+      background: #facc15;
+      color: #111827;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    button:hover {
+      background: #fde047;
+    }
+
+    button.secondary {
+      background: #38bdf8;
+    }
+
+    button.danger {
+      background: #fb7185;
+    }
+
+    input[type="number"] {
+      font-size: 18px;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      width: 90px;
+      text-align: center;
+      margin: 5px;
+    }
+
+    .hand-cards {
+      min-height: 125px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .rules {
+      font-size: 15px;
+      opacity: 0.9;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 750px) {
+      .players,
+      .table-area {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .card {
+        width: 58px;
+        height: 84px;
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game">
+    <h1>Oh Hell</h1>
+
+    <div class="top-panel">
+      <div class="stat"><strong>Round</strong><span id="roundDisplay">1</span></div>
+      <div class="stat"><strong>Cards Each</strong><span id="cardsDisplay">10</span></div>
+      <div class="stat"><strong>Trump</strong><span id="trumpDisplay">♠</span></div>
+      <div class="stat"><strong>Phase</strong><span id="phaseDisplay">Bidding</span></div>
+    </div>
+
+    <div class="players" id="players"></div>
+
+    <div class="message" id="message"></div>
+
+    <div id="bidControls">
+      <h2>Your Bid</h2>
+      <p>Guess how many tricks you will win this round.</p>
+      <input id="bidInput" type="number" min="0" value="0" />
+      <button onclick="submitBid()">Submit Bid</button>
+    </div>
+
+    <div class="table">
+      <h2>Current Trick</h2>
+      <div class="table-area" id="tableArea"></div>
+    </div>
+
+    <div class="player-hand">
+      <h2>Your Hand</h2>
+      <div class="hand-cards" id="hand"></div>
+    </div>
+
+    <div class="scoreboard">
+      <h2>Scoreboard</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th>Bid</th>
+            <th>Tricks</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody id="scoreBody"></tbody>
+      </table>
+      <br />
+      <button class="secondary" onclick="newGame()">New Game</button>
+    </div>
+
+    <div class="rules">
+      <h3>Rules</h3>
+      <p>
+        Each round, everyone bids how many tricks they think they will win.
+        You must follow the lead suit if you can. If you cannot follow suit and you have a spade, you must play a spade.
+        Spades are always trump. Highest card of the lead suit wins unless a spade is played. Highest spade wins.
+        Exact bid scores 10 plus the number of tricks won. Missing your bid scores 0.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const suits = ["♠", "♥", "♦", "♣"];
+    const ranks = [
+      { name: "2", value: 2 },
+      { name: "3", value: 3 },
+      { name: "4", value: 4 },
+      { name: "5", value: 5 },
+      { name: "6", value: 6 },
+      { name: "7", value: 7 },
+      { name: "8", value: 8 },
+      { name: "9", value: 9 },
+      { name: "10", value: 10 },
+      { name: "J", value: 11 },
+      { name: "Q", value: 12 },
+      { name: "K", value: 13 },
+      { name: "A", value: 14 }
+    ];
+
+    let players;
+    let deck;
+    let round;
+    let cardsThisRound;
+    let trump = "♠";
+    let phase;
+    let currentPlayer;
+    let dealer;
+    let leader;
+    let currentTrick;
+    let leadSuit;
+    let maxCards = 10;
+
+    function newGame() {
+      players = [
+        { name: "You", human: true, hand: [], bid: null, tricks: 0, score: 0 },
+        { name: "North Bot", human: false, hand: [], bid: null, tricks: 0, score: 0 },
+        { name: "East Bot", human: false, hand: [], bid: null, tricks: 0, score: 0 },
+        { name: "West Bot", human: false, hand: [], bid: null, tricks: 0, score: 0 }
+      ];
+      round = 1;
+      dealer = 3;
+      startRound();
+    }
+
+    function startRound() {
+      cardsThisRound = Math.max(1, maxCards - round + 1);
+      if (cardsThisRound < 1) {
+        endGame();
+        return;
+      }
+
+      deck = createDeck();
+      shuffle(deck);
+      trump = "♠";
+      phase = "Bidding";
+      currentTrick = [];
+      leadSuit = null;
+      dealer = (dealer + 1) % players.length;
+      currentPlayer = (dealer + 1) % players.length;
+      leader = currentPlayer;
+
+      players.forEach(player => {
+        player.hand = [];
+        player.bid = null;
+        player.tricks = 0;
+      });
+
+      for (let i = 0; i < cardsThisRound; i++) {
+        for (let p = 0; p < players.length; p++) {
+          players[p].hand.push(deck.pop());
+        }
+      }
+
+      players.forEach(player => sortHand(player.hand));
+
+      botBidUntilHuman();
+      updateUI();
+    }
+
+    function createDeck() {
+      const newDeck = [];
+      for (const suit of suits) {
+        for (const rank of ranks) {
+          newDeck.push({ suit, rank: rank.name, value: rank.value });
+        }
+      }
+      return newDeck;
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    function sortHand(hand) {
+      const suitOrder = { "♠": 0, "♥": 1, "♦": 2, "♣": 3 };
+      hand.sort((a, b) => {
+        if (suitOrder[a.suit] !== suitOrder[b.suit]) {
+          return suitOrder[a.suit] - suitOrder[b.suit];
+        }
+        return a.value - b.value;
+      });
+    }
+
+    function botBidUntilHuman() {
+      while (!players[currentPlayer].human && phase === "Bidding") {
+        players[currentPlayer].bid = chooseBotBid(players[currentPlayer]);
+        nextBidder();
+      }
+    }
+
+    function chooseBotBid(player) {
+      let strongCards = 0;
+      for (const card of player.hand) {
+        if (card.suit === trump && card.value >= 10) strongCards++;
+        else if (card.value >= 13) strongCards++;
+      }
+      const noise = Math.random() < 0.35 ? Math.floor(Math.random() * 2) : 0;
+      return Math.min(cardsThisRound, Math.max(0, strongCards - noise));
+    }
+
+    function submitBid() {
+      if (phase !== "Bidding" || !players[currentPlayer].human) return;
+
+      const input = document.getElementById("bidInput");
+      let bid = Number(input.value);
+      if (Number.isNaN(bid)) bid = 0;
+      bid = Math.max(0, Math.min(cardsThisRound, bid));
+      players[currentPlayer].bid = bid;
+
+      nextBidder();
+      botBidUntilHuman();
+
+      if (phase === "Playing") {
+        showMessage("Bidding is complete. Play a card to start or continue the trick.");
+        botPlayUntilHuman();
+      }
+
+      updateUI();
+    }
+
+    function nextBidder() {
+      currentPlayer = (currentPlayer + 1) % players.length;
+
+      const allBid = players.every(player => player.bid !== null);
+      if (allBid) {
+        phase = "Playing";
+        currentPlayer = leader;
+      }
+    }
+
+    function playHumanCard(cardIndex) {
+      if (phase !== "Playing") return;
+      if (!players[currentPlayer].human) return;
+
+      const player = players[currentPlayer];
+      const card = player.hand[cardIndex];
+
+      if (!isLegalPlay(player.hand, card)) {
+        showMessage("You must follow suit if possible. If you cannot follow suit and have a spade, you must play a spade.");
+        return;
+      }
+
+      playCard(currentPlayer, cardIndex);
+      botPlayUntilHuman();
+      updateUI();
+    }
+
+    function botPlayUntilHuman() {
+      if (phase !== "Playing" || players[currentPlayer].human) return;
+
+      setTimeout(() => {
+        if (phase !== "Playing" || players[currentPlayer].human) return;
+
+        const bot = players[currentPlayer];
+        const cardIndex = chooseBotCard(bot);
+        playCard(currentPlayer, cardIndex);
+        updateUI();
+
+        botPlayUntilHuman();
+      }, 900);
+    }
+
+    function chooseBotCard(player) {
+      const legalIndexes = player.hand
+        .map((card, index) => ({ card, index }))
+        .filter(item => isLegalPlay(player.hand, item.card));
+
+      const wantsMoreTricks = player.tricks < player.bid;
+
+      if (wantsMoreTricks) {
+        let best = legalIndexes[0];
+        for (const item of legalIndexes) {
+          if (compareCards(item.card, best.card, leadSuit || item.card.suit, trump) > 0) {
+            best = item;
+          }
+        }
+        return best.index;
+      }
+
+      let lowest = legalIndexes[0];
+      for (const item of legalIndexes) {
+        if (cardPower(item.card) < cardPower(lowest.card)) {
+          lowest = item;
+        }
+      }
+      return lowest.index;
+    }
+
+    function cardPower(card) {
+      return (card.suit === trump ? 100 : 0) + card.value;
+    }
+
+    function isLegalPlay(hand, card) {
+      if (!leadSuit) return true;
+      if (card.suit === leadSuit) return true;
+
+      const hasLeadSuit = hand.some(c => c.suit === leadSuit);
+      if (hasLeadSuit) return false;
+
+      const hasTrump = hand.some(c => c.suit === trump);
+      if (hasTrump) return card.suit === trump;
+
+      return true;
+    }
+
+    function playCard(playerIndex, cardIndex) {
+      const player = players[playerIndex];
+      const card = player.hand.splice(cardIndex, 1)[0];
+
+      if (currentTrick.length === 0) {
+        leadSuit = card.suit;
+      }
+
+      currentTrick.push({ playerIndex, card });
+
+      if (currentTrick.length === players.length) {
+        finishTrick();
+      } else {
+        currentPlayer = (currentPlayer + 1) % players.length;
+      }
+    }
+
+    function finishTrick() {
+      let winningPlay = currentTrick[0];
+
+      for (let i = 1; i < currentTrick.length; i++) {
+        const play = currentTrick[i];
+        if (compareCards(play.card, winningPlay.card, leadSuit, trump) > 0) {
+          winningPlay = play;
+        }
+      }
+
+      players[winningPlay.playerIndex].tricks++;
+      const winnerName = players[winningPlay.playerIndex].name;
+      showMessage(`${winnerName} wins the trick.`);
+
+      phase = "Trick Complete";
+      updateUI();
+
+      setTimeout(() => {
+        leader = winningPlay.playerIndex;
+        currentPlayer = leader;
+        currentTrick = [];
+        leadSuit = null;
+
+        const roundOver = players.every(player => player.hand.length === 0);
+        if (roundOver) {
+          finishRound();
+        } else {
+          phase = "Playing";
+          updateUI();
+          botPlayUntilHuman();
+        }
+      }, 1400);
+    }
+
+    function compareCards(cardA, cardB, lead, trumpSuit) {
+      const aTrump = cardA.suit === trumpSuit;
+      const bTrump = cardB.suit === trumpSuit;
+
+      if (aTrump && !bTrump) return 1;
+      if (!aTrump && bTrump) return -1;
+
+      if (cardA.suit === cardB.suit) {
+        return cardA.value - cardB.value;
+      }
+
+      if (cardA.suit === lead && cardB.suit !== lead) return 1;
+      if (cardA.suit !== lead && cardB.suit === lead) return -1;
+
+      return 0;
+    }
+
+    function finishRound() {
+      phase = "Round Over";
+
+      players.forEach(player => {
+        if (player.tricks === player.bid) {
+          player.score += 10 + player.tricks;
+        }
+      });
+
+      updateUI();
+
+      if (cardsThisRound === 1) {
+        endGame();
+        return;
+      }
+
+      setTimeout(() => {
+        round++;
+        startRound();
+      }, 2600);
+    }
+
+    function endGame() {
+      phase = "Game Over";
+      const winner = [...players].sort((a, b) => b.score - a.score)[0];
+      showMessage(`Game over! ${winner.name} wins with ${winner.score} points.`);
+      updateUI();
+    }
+
+    function updateUI() {
+      document.getElementById("roundDisplay").textContent = round;
+      document.getElementById("cardsDisplay").textContent = cardsThisRound;
+      document.getElementById("trumpDisplay").textContent = trump;
+      document.getElementById("phaseDisplay").textContent = phase;
+
+      const bidControls = document.getElementById("bidControls");
+      bidControls.style.display = phase === "Bidding" && players[currentPlayer].human ? "block" : "none";
+      document.getElementById("bidInput").max = cardsThisRound;
+
+      renderPlayers();
+      renderTable();
+      renderHand();
+      renderScoreboard();
+    }
+
+    function renderPlayers() {
+      const container = document.getElementById("players");
+      container.innerHTML = "";
+
+      players.forEach((player, index) => {
+        const box = document.createElement("div");
+        box.className = "player-box" + (index === currentPlayer && phase !== "Game Over" ? " active" : "");
+        box.innerHTML = `
+          <div class="name">${player.name}</div>
+          <div>Cards: ${player.hand.length}</div>
+          <div>Bid: ${player.bid === null ? "—" : player.bid}</div>
+          <div>Tricks: ${player.tricks}</div>
+          <div>Score: ${player.score}</div>
+        `;
+        container.appendChild(box);
+      });
+    }
+
+    function renderTable() {
+      const tableArea = document.getElementById("tableArea");
+      tableArea.innerHTML = "";
+
+      players.forEach((player, index) => {
+        const slot = document.createElement("div");
+        slot.className = "played-slot";
+        const play = currentTrick.find(item => item.playerIndex === index);
+        slot.innerHTML = `<strong>${player.name}</strong><br>`;
+
+        if (play) {
+          slot.appendChild(createCardElement(play.card, false));
+        } else {
+          slot.innerHTML += `<div style="opacity:.55;margin-top:35px;">Waiting</div>`;
+        }
+
+        tableArea.appendChild(slot);
+      });
+    }
+
+    function renderHand() {
+      const handDiv = document.getElementById("hand");
+      handDiv.innerHTML = "";
+
+      const human = players[0];
+      human.hand.forEach((card, index) => {
+        const cardEl = createCardElement(card, true);
+        const legal = phase === "Playing" && currentPlayer === 0 && isLegalPlay(human.hand, card);
+
+        if (!legal) {
+          cardEl.classList.add("disabled");
+        }
+
+        cardEl.onclick = () => playHumanCard(index);
+        handDiv.appendChild(cardEl);
+      });
+    }
+
+    function createCardElement(card, clickable) {
+      const div = document.createElement("div");
+      div.className = "card";
+      if (card.suit === "♥" || card.suit === "♦") {
+        div.classList.add("red");
+      }
+      div.textContent = `${card.rank}${card.suit}`;
+      if (!clickable) div.style.cursor = "default";
+      return div;
+    }
+
+    function renderScoreboard() {
+      const body = document.getElementById("scoreBody");
+      body.innerHTML = "";
+
+      players.forEach(player => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${player.name}</td>
+          <td>${player.bid === null ? "—" : player.bid}</td>
+          <td>${player.tricks}</td>
+          <td>${player.score}</td>
+        `;
+        body.appendChild(row);
+      });
+    }
+
+    function showMessage(text) {
+      document.getElementById("message").textContent = text;
+    }
+
+    newGame();
+  </script>
+</body>
+</html>
